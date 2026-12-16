@@ -1,60 +1,52 @@
 plugins {
-    id "architectury-plugin" version "3.4-SNAPSHOT"
-    id "dev.architectury.loom" version "1.11-SNAPSHOT" apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-architectury {
-    minecraft = rootProject.minecraft_version
+base { archivesName = 'sorted_enchantments' }
+
+repositories {
+    maven { url 'https://repo.sleeping.town/' }
 }
 
-subprojects {
-    apply plugin: "dev.architectury.loom"
+sourceSets.main {
+    java.srcDirs = ['xplat/src/main/java', 'fabric/src/main/java']
+    resources.srcDirs = ['xplat/src/main/resources', 'fabric/src/main/resources']
+}
 
-    loom {
-        silentMojangMappingsLicense()
-    }
-
-    dependencies {
-        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
-        mappings loom.layered() {
-            officialMojangMappings()
-            parchment("org.parchmentmc.data:parchment-${rootProject.minecraft_version}:${rootProject.parchment_mappings}@zip")
-        }
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'sortedenchantments-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
     }
 }
 
-allprojects {
-    apply plugin: "java"
-    apply plugin: "architectury-plugin"
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "folk.sisby:kaleido-config:${project.kaleido_version}"
+    include "folk.sisby:kaleido-config:${project.kaleido_version}"
+}
 
-    architectury {
-        compileOnly()
-    }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
 
-    base {
-        archivesName = rootProject.archives_base_name
-    }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
 
-    version = "${rootProject.mod_version}+${rootProject.minecraft_version_base}+${project.name}"
-    group = rootProject.maven_group
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
 
-    repositories {
-        maven {
-            name = 'ParchmentMC'
-            url = 'https://maven.parchmentmc.org/'
-        }
-        maven {
-            name = 'Sleeping Town'
-            url = 'https://repo.sleeping.town/'
-        }
-    }
-
-    tasks.withType(JavaCompile).configureEach {
-        it.options.encoding = "UTF-8"
-        it.options.release = 21
-    }
-
-    java {
-        withSourcesJar()
-    }
+jar {
+    from('LICENSE') { rename { "${it}_${project.name}" } }
 }

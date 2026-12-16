@@ -22,7 +22,9 @@
     "sortedenchantments.mixins.json"
   ],
   "depends": {
-    "minecraft": ">=1.21",
+    "minecraft": "~26.4",
+    "fabricloader": ">=0.20.1",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }
